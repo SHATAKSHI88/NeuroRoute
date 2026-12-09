@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/llm.test.js",
     "smoke:models": "node scripts/smoke.js models",
     "smoke:ping": "node scripts/smoke.js ping",
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "test:gateway": "node scripts/test-gateway.js"
   },
   "keywords": [],
   "author": "",
