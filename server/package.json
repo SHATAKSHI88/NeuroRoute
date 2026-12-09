@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/llm.test.js",
+    "test": "node --test test/llm.test.js test/chunker.test.js",
     "smoke:models": "node scripts/smoke.js models",
     "smoke:ping": "node scripts/smoke.js ping",
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test:gateway": "node scripts/test-gateway.js"
+    "test:gateway": "node scripts/test-gateway.js",
+    "ingest": "node scripts/ingest-corpus.js",
+    "search": "node scripts/search.js",
+    "test:rag": "node scripts/test-isolation.js"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +20,7 @@
   "type": "module",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "core-js": "^3.51.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
