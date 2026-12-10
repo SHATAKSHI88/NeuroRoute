@@ -101,3 +101,38 @@ test('escalation: walks all the way up when every path is unsure', async () => {
   assert.equal(r.attempts.length, 3);
   assert.equal(r.escalations.length, 2);
 });
+const notFound = (path) => ({ path, confidence: null, costUsd: 0.0003, stages: [], answer: { found: false } });
+const foundAt = (path, confidence) => ({ path, confidence, costUsd: 0.0003, stages: [], answer: { found: true } });
+const rescue = { ...settings, rescueAbstainFrom: ['fast'] };
+
+test('escalation: "not found" on fast is escalated once, and a second "not found" is accepted', async () => {
+  const r = await runWithEscalation({ startPath: 'fast', runPath: async (p) => notFound(p), settings: rescue });
+  assert.equal(r.attempts.length, 2);
+  assert.equal(r.final.path, 'standard');
+  assert.match(r.escalations[0].reason, /could not find/);
+});
+
+test('escalation: a stronger model can overturn a wrong "not found"', async () => {
+  const runPath = async (p) => (p === 'fast' ? notFound(p) : foundAt(p, 0.9));
+  const r = await runWithEscalation({ startPath: 'fast', runPath, settings: rescue });
+  assert.equal(r.final.path, 'standard');
+  assert.equal(r.final.answer.found, true);
+});
+
+test('escalation: "not found" on standard or careful is accepted immediately', async () => {
+  for (const startPath of ['standard', 'careful']) {
+    const r = await runWithEscalation({ startPath, runPath: async (p) => notFound(p), settings: rescue });
+    assert.equal(r.attempts.length, 1, startPath);
+  }
+});
+
+test('escalation: with rescue switched off, "not found" is accepted at once', async () => {
+  const r = await runWithEscalation({ startPath: 'fast', runPath: async (p) => notFound(p), settings: { ...settings, rescueAbstainFrom: [] } });
+  assert.equal(r.attempts.length, 1);
+});
+
+test('escalation: the budget also limits the rescue', async () => {
+  const r = await runWithEscalation({ startPath: 'fast', runPath: async (p) => ({ ...notFound(p), costUsd: 0.01 }), settings: rescue });
+  assert.equal(r.budgetStopped, true);
+  assert.equal(r.attempts.length, 1);
+});

@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = {
   thresholds: { fast: 0.75, standard: 0.7 }, // minimum confidence to accept an answer from that path
   weights: { self: 0.3, grounding: 0.3, verifier: 0.4 },
   budgetUsd: 0.004, // checked before each escalation
+  rescueAbstainFrom: ['fast'],
   maxTokens: 1500, // gpt-oss "thinking" tokens count against this, so keep it generous
   riskKeywords: [
     'stolen', 'theft', 'breach', 'incident', 'legal hold', 'lawsuit', 'regulator', 'harass',

@@ -24,6 +24,7 @@ const stageFrom = (name, call) => ({
 });
 
 // Runs ONE path once: answer, then (careful only) verify, then score confidence.
+// Runs ONE path once: answer, then (careful only) verify, then score confidence.
 async function attemptPath(path, { question, chunks, settings }) {
   const attempt = { path, stages: [], costUsd: 0, confidence: 0, parts: null, answer: null, verifier: null, error: null };
   const record = (name, call) => {
@@ -45,21 +46,25 @@ async function attemptPath(path, { question, chunks, settings }) {
   }
   attempt.answer = gen.parsed;
 
-  let grounding = null;
+  if (!gen.parsed.found) {
+    // A "not found" answer makes no claims, so there is nothing to ground or verify and no confidence to report.
+    attempt.confidence = null;
+    return attempt;
+  }
+
+  const used = gen.parsed.cited.length ? gen.parsed.cited.map((n) => chunks[n - 1]) : chunks;
+  let grounding = groundingScore(gen.parsed.answer, used.map((c) => c.text));
+  if (!gen.parsed.cited.length) grounding = Math.min(grounding, 0.5); // an answer that cites nothing is not trusted
+
   let verifier = null;
-  if (gen.parsed.found) {
-    const used = gen.parsed.cited.length ? gen.parsed.cited.map((n) => chunks[n - 1]) : chunks;
-    grounding = groundingScore(gen.parsed.answer, used.map((c) => c.text));
-    if (!gen.parsed.cited.length) grounding = Math.min(grounding, 0.5); // an answer that cites nothing is not trusted
-    if (path === 'careful') {
-      try {
-        const v = await verifyAnswer({ question, answer: gen.parsed.answer, chunks: used });
-        record('verify', v.call);
-        verifier = v.score;
-        attempt.verifier = { verdict: v.verdict, issue: v.issue };
-      } catch (e) {
-        attempt.verifier = { verdict: null, issue: `verifier failed: ${e.message}` };
-      }
+  if (path === 'careful') {
+    try {
+      const v = await verifyAnswer({ question, answer: gen.parsed.answer, chunks: used });
+      record('verify', v.call);
+      verifier = v.score;
+      attempt.verifier = { verdict: v.verdict, issue: v.issue };
+    } catch (e) {
+      attempt.verifier = { verdict: null, issue: `verifier failed: ${e.message}` };
     }
   }
   attempt.parts = { self: gen.parsed.self, grounding, verifier };

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/llm.test.js test/chunker.test.js test/pipeline.test.js",
+    "test": "node --test test/llm.test.js test/chunker.test.js test/pipeline.test.js test/normalize.test.js",
     "smoke:models": "node scripts/smoke.js models",
     "smoke:ping": "node scripts/smoke.js ping",
     "start": "node src/index.js",
