@@ -257,6 +257,68 @@ flowchart LR
 
 ---
 
+## 5. Project Structure
+
+```text
+NeuroRoute/
+├── .gitignore
+├── README.md
+├── client/                         # React single-page app
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json                 # SPA rewrite
+│   ├── vite.config.js
+│   ├── public/                     # favicon.svg, icons.svg
+│   └── src/
+│       ├── main.jsx                # Entry: Router + AuthProvider
+│       ├── App.jsx                 # Routes and auth-guarded pages
+│       ├── api.js                  # fetch wrapper (base URL + JWT header)
+│       ├── auth.jsx                # Auth context (login, signup, logout)
+│       ├── format.js
+│       ├── index.css
+│       ├── pages/
+│       │   ├── Ask.jsx             # Question input, answer, history
+│       │   ├── Benchmark.jsx       # Baseline vs. fixed pipeline results
+│       │   ├── Compare.jsx         # Read-only gate preview for a candidate run
+│       │   ├── Settings.jsx        # Model slots and gate state
+│       │   └── Login.jsx           # Login / signup
+│       └── components/
+│           ├── Layout.jsx          # Sidebar, header, navigation
+│           ├── AnswerCard.jsx
+│           ├── CitationPanel.jsx
+│           ├── TracePanel.jsx
+│           ├── History.jsx
+│           ├── Documents.jsx       # PDF upload and delete
+│           ├── SaveCase.jsx        # Save an answer as a regression case
+│           └── PairTable.jsx
+└── server/                         # Express API, pipeline, evaluation harness
+    ├── .env.example
+    ├── package.json
+    ├── benchmark/
+    │   ├── questions.json          # 45 labelled benchmark cases
+    │   ├── meta.json               # Expected corpus hash
+    │   └── v2.json, v3.json, bad.json   # Sample candidate settings files
+    ├── corpus/                     # 9 sample handbook documents (Markdown)
+    ├── scripts/                    # CLI tools (ingest, eval, gate, smoke tests, ...)
+    ├── test/                       # Unit tests (node --test)
+    └── src/
+        ├── index.js                # App bootstrap, middleware, route mounting
+        ├── routes/                 # auth, documents, ask, eval, cases
+        ├── middleware/auth.js      # JWT verification
+        ├── models/                 # Mongoose schemas
+        ├── pipeline/               # guardrails, router, answer, confidence,
+        │                           # escalation, settings, pipeline
+        ├── rag/                    # chunker, embeddings, ingest, retrieve
+        ├── llm/                    # gateway, config, providers (groq, gemini),
+        │                           # limiter, retry, attempt, errors, usage, util
+        └── eval/                   # runner, grade, judge, metrics, gate, gateStore,
+                                    # regression, report, cases, normalize, loadSettings
+```
+
+---
+
 ## 6. Application Workflow
 
 ### User journey
@@ -321,6 +383,8 @@ flowchart TD
 3. **Grading:** `refuse` and `abstain` cases pass on the expected status. `answer` cases must contain every required fact (alternative wordings allowed) **and** be judged `correct` by the Gemini judge. Citation accuracy is tracked separately.
 4. **Gate** (`npm run gate`): requires complete, non-dev runs with identical corpus and question hashes. It applies three rules (accuracy drop of at most 3 points vs. the baseline, no high-risk regressions, within 5 points of the fixed pipeline) and records the decision. **Approval promotes the candidate to baseline**, and the live app adopts its settings within about a minute.
 5. **Review:** the Benchmark page shows baseline vs. fixed results; the Compare page previews the gate verdict for any completed router run without changing the baseline.
+
+---
 
 ## 7. Installation and Setup
 
