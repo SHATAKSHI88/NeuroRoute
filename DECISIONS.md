@@ -16,3 +16,5 @@
 ## Decisions
 1. Fast path = small model + retrieval (corpus is fictional, so nothing is answerable without retrieval).
 2. Fixed baseline = same retrieval + one large-model call, no estimator/verifier/escalation.
+Prompt edited after seeing U-02 miss "Severity 2" in a probe run. With the new prompt, the full U-02 wording returns all three parts. Last free prompt edit; later prompt changes go through the gate.
+Note: model output contains non-breaking spaces (e.g. "Severity 2"); required-fact matching must normalize whitespace.
