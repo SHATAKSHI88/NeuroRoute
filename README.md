@@ -2,7 +2,7 @@
 
 > Cost-aware, citation-backed question answering over your documents, with a regression gate that decides whether a configuration change is safe to ship.
 
-**Live demo:** [https://neuro-route-rose.vercel.app](https://neuro-route-rose.vercel.app/login) (sign up for a free account to try it)
+**Live demo:** [https://neuro-route-rose.vercel.app](https://neuro-route-rose.vercel.app/login) 
 
 ---
 
