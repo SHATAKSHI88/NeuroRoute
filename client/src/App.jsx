@@ -3,8 +3,10 @@ import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Ask from './pages/Ask.jsx';
+import Benchmark from './pages/Benchmark.jsx';
+import Compare from './pages/Compare.jsx';
+import Settings from './pages/Settings.jsx';
 
-// A page that needs a login and the navigation bar. Later pages reuse it.
 function Page({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <p className="card">Loading…</p>;
@@ -16,6 +18,9 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Page><Ask /></Page>} />
+      <Route path="/benchmark" element={<Page><Benchmark /></Page>} />
+      <Route path="/compare" element={<Page><Compare /></Page>} />
+      <Route path="/settings" element={<Page><Settings /></Page>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

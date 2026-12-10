@@ -49,3 +49,19 @@ th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line
 .link-row .q { font-weight: 500; }
 button.link { border: 0; background: none; color: var(--accent); padding: 0; }
 blockquote { margin: 8px 0 0; padding: 8px 12px; background: #f9fafb; border-left: 3px solid var(--accent); white-space: pre-wrap; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stats .panel { margin: 0; }
+.stats b { font-size: 1.1rem; }
+.pass { color: var(--ok); font-weight: 700; }
+.fail { color: var(--bad); font-weight: 700; }
+.wrap { white-space: normal; min-width: 260px; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+.verdict { padding: 14px 18px; border-radius: 10px; font-weight: 700; font-size: 1.1rem; margin: 16px 0; }
+.verdict.ok { background: #e3f4e9; color: var(--ok); }
+.verdict.bad { background: #fde2e2; color: var(--bad); }
+.verdict.warn { background: #fff3cd; color: var(--warn); }
+.rules { list-style: none; padding: 0; margin: 0 0 16px; }
+.rules li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.case { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.prompt { white-space: pre-wrap; background: #f9fafb; padding: 10px; border-radius: 6px; }
+select { padding: 6px; font: inherit; }
