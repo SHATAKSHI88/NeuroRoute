@@ -2,6 +2,8 @@
 
 > Cost-aware, citation-backed question answering over your documents, with a regression gate that decides whether a configuration change is safe to ship.
 
+**Live demo:** [https://neuro-route-rose.vercel.app](https://neuro-route-rose.vercel.app/login) (sign up for a free account to try it)
+
 ---
 
 ## 1. Project Overview
@@ -123,9 +125,9 @@ Both providers are called directly over HTTPS with `fetch`; no vendor SDKs are u
 
 ### Deployment and Infrastructure
 
-- `client/vercel.json` contains a single-page-app rewrite (all routes to `/index.html`), suitable for static hosting such as Vercel.
+- The client is deployed on **Vercel** at [neuro-route-rose.vercel.app](https://neuro-route-rose.vercel.app/login). `client/vercel.json` contains the single-page-app rewrite (all routes to `/index.html`).
 - The server is a standard Node process (`npm start`) configured through environment variables and requires a reachable MongoDB instance.
-- No Dockerfile, CI configuration or deployment links are included in the repository.
+- No Dockerfile or CI configuration is included in the repository.
 
 ---
 
@@ -176,6 +178,74 @@ flowchart LR
     CLI --> DB
 ```
 
+### Layered block diagram
+
+```mermaid
+flowchart TB
+    subgraph L1["Presentation layer"]
+        direction LR
+        P1["Login"] --- P2["Ask + History + Documents"] --- P3["Benchmark"] --- P4["Compare"] --- P5["Settings"]
+    end
+    subgraph L2["API layer (Express 5)"]
+        direction LR
+        A1["CORS + JSON body limit 100kb"] --> A2["requireAuth (JWT)"] --> A3["Routes: auth, documents, ask, eval, cases"]
+    end
+    subgraph L3["Domain layer"]
+        direction LR
+        D1["Pipeline: guardrails, router, answer, confidence, escalation"]
+        D2["RAG: chunker, embeddings, retrieve"]
+        D3["Eval: runner, grade, judge, metrics, gate"]
+    end
+    subgraph L4["LLM gateway"]
+        direction LR
+        G1["Response cache"] --> G2["Per-model rate limiter"] --> G3["Retry with backoff"] --> G4["Fallback to Gemini"]
+    end
+    subgraph L5["Data and providers"]
+        direction LR
+        S1[("MongoDB")]
+        S2["Groq API"]
+        S3["Google Gemini API"]
+    end
+    L1 -- "REST / JSON" --> L2
+    L2 --> L3
+    L3 --> L4
+    L3 --> S1
+    L4 --> S1
+    L4 --> S2
+    L4 --> S3
+    D2 --> S3
+```
+
+### LLM gateway block diagram
+
+```mermaid
+flowchart LR
+    CALL["callLLM(slot, messages)"] --> RES["Resolve slot to model and effort (DEV_MODE override)"]
+    RES --> CK{"Cached in LlmCall?"}
+    CK -- "hit" --> RET["Return stored result"]
+    CK -- "miss" --> LIM["Rate limiter (RPM / TPM per model)"]
+    LIM --> PRI["Primary provider: Groq"]
+    PRI -- "ok" --> LOG["Log tokens, cost, latency to LlmCall"]
+    PRI -- "failure after retries" --> FB["Fallback: Gemini flash-lite"]
+    FB --> LOG
+    LOG --> RET
+```
+
+### Data model block diagram
+
+```mermaid
+flowchart LR
+    U[("User")] --> DOC[("Document")]
+    DOC --> CH[("Chunk + embedding")]
+    U --> TR[("Trace")]
+    U --> RC[("RegressionCase")]
+    ER[("EvalRun")] --> EV[("EvalResult")]
+    GS[("GateState")] --> ER
+    GD[("GateDecision")] --> ER
+    LC[("LlmCall: log and cache")]
+    EC[("EmbeddingCache")]
+```
+
 **Request-response workflow for `POST /api/ask`**
 
 1. The browser sends the question with the user's JWT; `requireAuth` verifies it and attaches the user id.
@@ -190,9 +260,11 @@ flowchart LR
 ## 5. Project Structure
 
 ```text
-neuroroute/
+NeuroRoute/
 ├── .gitignore
 ├── README.md
+├── docs/
+│   └── screenshots/                # UI screenshots used in this README
 ├── client/                         # React single-page app
 │   ├── .env.example
 │   ├── eslint.config.js
@@ -258,6 +330,16 @@ neuroroute/
 3. **Ask a question.** The answer card shows the response, citations and a trace panel. Past questions appear in the history list.
 4. **(Optional) save the answer as a regression case** by supplying the expected answer, required facts and gold documents.
 5. **Review quality** on the Benchmark, Compare and Settings pages, which show the approved baseline, the fixed-pipeline reference, recent gate decisions and a read-only preview of any candidate run.
+
+### Screenshots
+
+| Login | Ask |
+| --- | --- |
+| ![Login page](docs/screenshots/login.png) | ![Ask page](docs/screenshots/ask.png) |
+
+| Benchmark | Compare (gate preview) |
+| --- | --- |
+| ![Benchmark page](docs/screenshots/benchmark.png) | ![Compare page showing a blocked candidate](docs/screenshots/compare.png) |
 
 ### Question-answering pipeline
 
@@ -329,8 +411,8 @@ flowchart TD
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/<your-username>/neuroroute.git
-cd neuroroute
+git clone https://github.com/SHATAKSHI88/NeuroRoute.git
+cd NeuroRoute
 ```
 
 ### Backend Setup
@@ -346,12 +428,6 @@ cd neuroroute
    ```bash
    npm install
    ```
-
-   > **Note:** `server/src/routes/documents.js` imports `multer` and `unpdf`, but neither is currently listed in `server/package.json`. If the server fails to start with a "Cannot find package" error, install them manually:
-   >
-   > ```bash
-   > npm install multer unpdf
-   > ```
 
 3. Configure environment variables (see [Environment Variables](#8-environment-variables)):
 
@@ -577,7 +653,6 @@ Errors: `409` document limit reached, `413` file or extracted text too large, `4
 
 These are ideas, **not** implemented features:
 
-- Add `multer` and `unpdf` to `server/package.json` so a clean install works without manual steps.
 - Re-run regressed benchmark cases automatically before blocking, to rule out flaky results.
 - Move vector search to an indexed vector store (for example MongoDB Atlas Vector Search) instead of scoring all candidate chunks in application code.
 - Allow editing and proposing candidate settings from the Settings page instead of CLI-only changes.
@@ -599,8 +674,13 @@ These are ideas, **not** implemented features:
 6. Open a pull request describing what changed and why.
 
 ---
+
+## 12. License
+
+The repository does not include a `LICENSE` file. The only license information present is the `"license": "ISC"` field in `server/package.json`. No license is declared for the client (`client/package.json` is marked `private`).
+
 ---
 
-## 12. Author
+## 13. Author
 
-Shatakshi Pandey
+Shatakshi Pandey ([@SHATAKSHI88](https://github.com/SHATAKSHI88))
