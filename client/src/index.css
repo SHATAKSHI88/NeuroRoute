@@ -657,3 +657,8 @@ tr.total td { font-weight: var(--fw-bold); color: var(--text-primary); border-to
 .lg-switch { margin-top: 28px; text-align: center; }
 .login .lg-switch button { color: #9d90ff; font-weight: 700; }
 @media (max-width: 800px) { .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } .lg-brand { padding: 24px; } .lg-brand h1, .lg-brand p { display: none; } }
+.ask .a-field { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 600; }
+.a-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ask .a-check input { width: auto; margin: 0; }
+.a-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 8px 0 12px; }
+@media (max-width: 560px) { .a-grid { grid-template-columns: 1fr; } }

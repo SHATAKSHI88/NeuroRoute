@@ -6,6 +6,7 @@ import TracePanel from '../components/TracePanel.jsx';
 import CitationPanel from '../components/CitationPanel.jsx';
 import History from '../components/History.jsx';
 import Documents from '../components/Documents.jsx';
+import SaveCase from '../components/SaveCase.jsx';
 
 const MAX_LEN = 500; // must match the server's guardrail
 const EXAMPLES = [

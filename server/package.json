@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/llm.test.js test/chunker.test.js test/pipeline.test.js test/normalize.test.js test/eval.test.js test/gate.test.js",
+    "test": "node --test test/llm.test.js test/chunker.test.js test/pipeline.test.js test/normalize.test.js test/eval.test.js test/gate.test.js test/regression.test.js",
     "smoke:models": "node scripts/smoke.js models",
     "smoke:ping": "node scripts/smoke.js ping",
     "start": "node src/index.js",
@@ -16,7 +16,8 @@
     "ask": "node scripts/ask.js",
     "eval": "node scripts/eval.js",
     "eval:report": "node scripts/eval-report.js",
-    "gate": "node scripts/gate.js"
+    "gate": "node scripts/gate.js",
+    "export:cases": "node scripts/export-cases.js"
   },
   "keywords": [],
   "author": "",
