@@ -10,20 +10,22 @@ const STATUS = {
 export default function AnswerCard({ trace, onSelect, selected }) {
   const status = STATUS[trace.status] ?? STATUS.error;
   return (
-    <article className="panel">
-      <div className="row">
-        <span className={`badge ${status.cls}`}>{status.label}</span>
-        {trace.path !== 'none' && <span className="badge">{trace.path} path</span>}
-        {trace.confidence != null && <span className="muted">confidence {pct(trace.confidence)}</span>}
+    <article className={`a-box a-answer ${status.cls}`}>
+      <div className="a-row a-start">
+        <span className={`a-pill ${status.cls}`}>{status.label}</span>
+        {trace.path !== 'none' && <span className="a-pill">{trace.path} path</span>}
+        {trace.confidence != null && <span className="a-muted a-conf">
+            Confidence <meter min="0" max="1" value={trace.confidence} /> {pct(trace.confidence)}
+          </span>}
       </div>
       {/* Model output is untrusted: React escapes it as text. Never use dangerouslySetInnerHTML here. */}
-      <p className="answer">{trace.answer}</p>
+      <p className="a-text">{trace.answer}</p>
       {trace.citations.length > 0 && (
-        <div className="row">
-          <span className="muted">Sources:</span>
+        <div className="a-row a-start">
+          <span className="a-muted">Sources</span>
           {trace.citations.map((c) => (
-            <button key={c.n} className={`chip ${selected?.n === c.n ? 'active' : ''}`} onClick={() => onSelect(c)}>
-              [{c.n}] {c.docTitle}{c.heading ? ` › ${c.heading}` : ''}
+            <button key={c.n} className={`a-chip ${selected?.n === c.n ? 'active' : ''}`} onClick={() => onSelect(c)}>
+              <b>{c.n}</b> {c.docTitle}{c.heading ? ` › ${c.heading}` : ''}
             </button>
           ))}
         </div>

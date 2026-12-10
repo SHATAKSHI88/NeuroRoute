@@ -33,3 +33,28 @@ export default function PairTable({ a, b, labelA, labelB }) {
     </div>
   );
 }
+
+// Paired horizontal bars per category: fixed (grey) against NeuroRoute (violet).
+export function CategoryBars({ title, a, b, metric, fmt }) {
+  const keys = ORDER.filter((k) => a.byCategory[k] || b.byCategory[k]);
+  const values = keys.flatMap((k) => [a.byCategory[k]?.[metric] ?? 0, b.byCategory[k]?.[metric] ?? 0]);
+  const max = metric === 'accuracy' ? 1 : Math.max(...values) || 1;
+  const bar = (value, name, cls) => (
+    <div className="b-line" aria-label={`${name}: ${value == null ? 'no data' : fmt(value)}`}>
+      <span className="b-track"><span className={`b-fill ${cls}`} style={{ width: `${((value ?? 0) / max) * 100}%` }} /></span>
+      <span className="b-value">{value == null ? '–' : fmt(value)}</span>
+    </div>
+  );
+  return (
+    <section className="b-box">
+      <h3>{title}</h3>
+      {keys.map((k) => (
+        <div key={k} className="b-group">
+          <span>{k}</span>
+          {bar(a.byCategory[k]?.[metric], `${k}, fixed`, '')}
+          {bar(b.byCategory[k]?.[metric], `${k}, NeuroRoute`, 'new')}
+        </div>
+      ))}
+    </section>
+  );
+}

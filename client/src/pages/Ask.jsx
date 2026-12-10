@@ -5,6 +5,7 @@ import AnswerCard from '../components/AnswerCard.jsx';
 import TracePanel from '../components/TracePanel.jsx';
 import CitationPanel from '../components/CitationPanel.jsx';
 import History from '../components/History.jsx';
+import Documents from '../components/Documents.jsx';
 
 const MAX_LEN = 500; // must match the server's guardrail
 const EXAMPLES = [
@@ -70,46 +71,61 @@ export default function Ask() {
   }
 
   return (
-    <div className="ask-layout">
+    <div className="ask">
       <section>
-        <form className="panel" onSubmit={ask}>
+        {!result && !loading && (
+          <header className="a-hero">
+            <h2>What do you need to know?</h2>
+            <p>Answers come from your documents, with the sources cited.</p>
+          </header>
+        )}
+
+        <form className="a-box a-composer" onSubmit={ask}>
           <textarea
             rows={3}
             maxLength={MAX_LEN}
             value={question}
+            aria-label="Your question"
             placeholder="Ask a question about the documents"
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && ask()}
           />
-          <div className="row">
-            <span className="muted">{question.length}/{MAX_LEN}</span>
-            <span className="spacer" />
-            <button className="primary" disabled={loading || !question.trim()}>
+          <div className="a-row">
+            <span className="a-muted">{question.length}/{MAX_LEN} · Ctrl/⌘ + Enter to send</span>
+            <button className="a-send" disabled={loading || !question.trim()}>
               {loading ? 'Thinking…' : 'Ask'}
             </button>
           </div>
-          <div className="row examples">
-            {EXAMPLES.map((ex) => (
-              <button type="button" key={ex} className="chip" onClick={() => setQuestion(ex)}>{ex}</button>
-            ))}
-          </div>
         </form>
 
-        {loading && (
-          <p className="muted">Working on it. The first question after a quiet period can take up to a minute.</p>
+        {!result && !loading && (
+          <div className="a-examples">
+            {EXAMPLES.map((ex) => (
+              <button type="button" key={ex} onClick={() => setQuestion(ex)}>{ex}</button>
+            ))}
+          </div>
         )}
-        {error && <p className="error">{error}</p>}
+
+        {error && <p className="a-box a-error" role="alert">{error}</p>}
+
+        {loading && (
+          <div className="a-box" role="status">
+            <p className="a-muted">Working on it. The first question after a quiet period can take up to a minute.</p>
+            <div className="a-skeleton" /><div className="a-skeleton" /><div className="a-skeleton" />
+          </div>
+        )}
 
         {result && (
-          <div className={loading ? 'dim' : ''}>
+          <div className={loading ? 'a-dim' : ''}>
             <AnswerCard trace={result.trace} selected={selected} onSelect={setSelected} />
-            <TracePanel trace={result.trace} selected={selected} onSelect={setSelected} />
+            <TracePanel key={result.id} trace={result.trace} selected={selected} onSelect={setSelected} />
           </div>
         )}
       </section>
 
       <aside>
         {selected && <CitationPanel chunk={selected} onClose={() => setSelected(null)} />}
+        <Documents />
         <History items={history} activeId={result?.id} onOpen={openTrace} />
       </aside>
     </div>
