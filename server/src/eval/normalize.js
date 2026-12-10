@@ -7,6 +7,7 @@ export function normalizeText(text) {
     .replace(/[‘’ʼ]/g, "'") // curly apostrophes
     .replace(/[“”]/g, '"')
     .replace(/(\d),(?=\d{3}\b)/g, '$1') // 1,000 -> 1000
+    .replace(/(\d)\s+%/g, '$1%') // "25 %" -> "25%"
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();

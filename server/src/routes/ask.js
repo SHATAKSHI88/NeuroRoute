@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import Trace from '../models/Trace.js';
 import { requireAuth } from '../middleware/auth.js';
 import { runPipeline } from '../pipeline/pipeline.js';
-import { DEFAULT_SETTINGS } from '../pipeline/settings.js';
+import { getLiveSettings } from '../eval/gateStore.js';
 
 const MAX_ASKS_PER_HOUR = 30; // protects the shared free-tier quota
 const router = Router();
@@ -14,7 +14,7 @@ router.post('/ask', requireAuth, async (req, res) => {
   if (recent >= MAX_ASKS_PER_HOUR) return res.status(429).json({ error: 'Hourly question limit reached. Try again later.' });
 
   try {
-    const trace = await runPipeline({ question, userId: req.userId, mode: 'router', settings: DEFAULT_SETTINGS });
+    const trace = await runPipeline({ question, userId: req.userId, mode: 'router', settings: await getLiveSettings() });
     const saved = await Trace.create({
       userId: req.userId, question: trace.question, path: trace.path, status: trace.status, confidence: trace.confidence, data: trace,
     });

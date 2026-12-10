@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import documentRoutes from './routes/documents.js';
 import askRoutes from './routes/ask.js';
+import evalRoutes from './routes/eval.js';
 
 for (const name of ['MONGODB_URI', 'JWT_SECRET']) {
   if (!process.env[name]) {
@@ -26,7 +27,7 @@ app.get('/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api', askRoutes);
-
+app.use('/api', evalRoutes);
 // Last-resort error handler: log the details, hide them from the client.
 app.use((err, req, res, next) => {
   console.error(err);

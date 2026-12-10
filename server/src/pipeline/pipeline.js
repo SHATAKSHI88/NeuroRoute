@@ -58,13 +58,18 @@ async function attemptPath(path, { question, chunks, settings }) {
 
   let verifier = null;
   if (path === 'careful') {
-    try {
-      const v = await verifyAnswer({ question, answer: gen.parsed.answer, chunks: used });
-      record('verify', v.call);
-      verifier = v.score;
-      attempt.verifier = { verdict: v.verdict, issue: v.issue };
-    } catch (e) {
-      attempt.verifier = { verdict: null, issue: `verifier failed: ${e.message}` };
+    const cheap = combineConfidence({ self: gen.parsed.self, grounding, verifier: null }, settings.weights);
+    if (cheap >= settings.verifierSkipAbove) {
+      attempt.verifier = { verdict: null, issue: 'skipped: confidence already high' };
+    } else {
+      try {
+        const v = await verifyAnswer({ question, answer: gen.parsed.answer, chunks: used });
+        record('verify', v.call);
+        verifier = v.score;
+        attempt.verifier = { verdict: v.verdict, issue: v.issue };
+      } catch (e) {
+        attempt.verifier = { verdict: null, issue: `verifier failed: ${e.message}` };
+      }
     }
   }
   attempt.parts = { self: gen.parsed.self, grounding, verifier };

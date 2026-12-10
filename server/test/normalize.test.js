@@ -34,3 +34,7 @@ test('checkFacts accepts any alternative and reports what is missing', () => {
   assert.equal(r.results[1].found, false);
   assert.equal(checkFacts('anything', []).allFound, true);
 });
+test('a space before a percent sign is ignored', () => {
+  assert.equal(factMatches('You get a 25 % credit', '25%'), true);
+  assert.equal(factMatches('You get a 25% credit', '25%'), true);
+});
