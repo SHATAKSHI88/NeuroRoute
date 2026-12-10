@@ -5,6 +5,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import documentRoutes from './routes/documents.js';
+import askRoutes from './routes/ask.js';
 
 for (const name of ['MONGODB_URI', 'JWT_SECRET']) {
   if (!process.env[name]) {
@@ -24,6 +25,7 @@ app.use(express.json({ limit: '100kb' }));
 app.get('/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentRoutes);
+app.use('/api', askRoutes);
 
 // Last-resort error handler: log the details, hide them from the client.
 app.use((err, req, res, next) => {
